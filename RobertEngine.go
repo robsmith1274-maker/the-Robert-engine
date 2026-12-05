@@ -49,75 +49,75 @@ type HitboxProvider interface {
 // RobertEngine
 // ---------------------------------------------------------------------------
 type Engine struct {
-	ResolutionW       int
-	ResolutionH       int
-	Screen            *ebiten.Image // set each frame in Draw
-	LCX, LCY          bool
-	SCX, SCY          float64
-	CameraMode        int
-	UpdateRate        int
-	FrameRate         int
-	MaxFrameSkip      int
-	UpdateMs          float64
-	DrawMs            float64
-	CamX              float64
-	CamY              float64
-	CurrentTileset    int
-	level             int
-	FLTS              *ebiten.Image
-	RPG               *ebiten.Image
-	RPG2              *ebiten.Image
-	maxTPS            int
-	LTFR              bool
-	confirmFrames     int
-	allObjects        []Drawable
-	dpadUpPad         ebiten.StandardGamepadButton
-	dpadUpKey         ebiten.Key
-	dpadDownPad       ebiten.StandardGamepadButton
-	dpadDownKey       ebiten.Key
-	dpadRightPad      ebiten.StandardGamepadButton
-	dpadRightKey      ebiten.Key
-	dpadleftPad       ebiten.StandardGamepadButton
-	dpadleftKey       ebiten.Key
-	action_A_Pad      ebiten.StandardGamepadButton
-	action_A_Key      ebiten.Key
-	action_B_Pad      ebiten.StandardGamepadButton
-	action_B_Key      ebiten.Key
-	action_X_Pad      ebiten.StandardGamepadButton
-	action_X_Key      ebiten.Key
-	action_Y_Pad      ebiten.StandardGamepadButton
-	action_Y_Key      ebiten.Key
-	action_L1_Pad     ebiten.StandardGamepadButton
-	action_L1_Key     ebiten.Key
-	action_LT_Pad     ebiten.StandardGamepadButton
-	action_LT_Key     ebiten.Key
-	action_R1_Pad     ebiten.StandardGamepadButton
-	action_R1_Key     ebiten.Key
-	action_RT_Pad     ebiten.StandardGamepadButton
-	action_RT_Key     ebiten.Key
-	action_L3_Pad     ebiten.StandardGamepadButton
-	action_L3_Key     ebiten.Key
-	action_R3_Pad     ebiten.StandardGamepadButton
-	action_R3_Key     ebiten.Key
-	action_Start_Pad  ebiten.StandardGamepadButton
-	action_Start_Key  ebiten.Key
-	action_Select_Pad ebiten.StandardGamepadButton
-	action_Select_Key ebiten.Key
-	solids            []Rect
-	DeathTriggers     []Rect
-	Item1Placements   []Rect
-	EOLT              []Rect
-	cpuAvg            float64
-	cpuWorst          float64
-	cpuMin            float64
-	cpuFrames         int
-	cpuInit           bool
-	statFrames        int
-	frameStart        time.Time
-	totalFrameMs      float64
-	frameInit         bool
-	TBV               bool
-	CTB               bool
+	ResolutionW     int
+	ResolutionH     int
+	Screen          *ebiten.Image
+	LCX, LCY        bool
+	SCX, SCY        float64
+	CameraMode      int
+	UpdateRate      int
+	FrameRate       int
+	MaxFrameSkip    int
+	UpdateMs        float64
+	DrawMs          float64
+	CamX            float64
+	CamY            float64
+	CurrentTileset  int
+	Level           int
+	FLTS            *ebiten.Image
+	RPG             *ebiten.Image
+	RPG2            *ebiten.Image
+	MaxTPS          int
+	LTFR            bool
+	ConfirmFrames   int
+	AllObjects      []Drawable
+	DpadUpPad       ebiten.StandardGamepadButton
+	DpadUpKey       ebiten.Key
+	DpadDownPad     ebiten.StandardGamepadButton
+	DpadDownKey     ebiten.Key
+	DpadRightPad    ebiten.StandardGamepadButton
+	DpadRightKey    ebiten.Key
+	DpadLeftPad     ebiten.StandardGamepadButton
+	DpadLeftKey     ebiten.Key
+	ActionAPad      ebiten.StandardGamepadButton
+	ActionAKey      ebiten.Key
+	ActionBPad      ebiten.StandardGamepadButton
+	ActionBKey      ebiten.Key
+	ActionXPad      ebiten.StandardGamepadButton
+	ActionXKey      ebiten.Key
+	ActionYPad      ebiten.StandardGamepadButton
+	ActionYKey      ebiten.Key
+	ActionL1Pad     ebiten.StandardGamepadButton
+	ActionL1Key     ebiten.Key
+	ActionLTPad     ebiten.StandardGamepadButton
+	ActionLTKey     ebiten.Key
+	ActionR1Pad     ebiten.StandardGamepadButton
+	ActionR1Key     ebiten.Key
+	ActionRTPad     ebiten.StandardGamepadButton
+	ActionRTKey     ebiten.Key
+	ActionL3Pad     ebiten.StandardGamepadButton
+	ActionL3Key     ebiten.Key
+	ActionR3Pad     ebiten.StandardGamepadButton
+	ActionR3Key     ebiten.Key
+	ActionStartPad  ebiten.StandardGamepadButton
+	ActionStartKey  ebiten.Key
+	ActionSelectPad ebiten.StandardGamepadButton
+	ActionSelectKey ebiten.Key
+	Solids          []Rect
+	DeathTriggers   []Rect
+	Item1Placements []Rect
+	EOLT            []Rect
+	CpuAvg          float64
+	CpuWorst        float64
+	CpuMin          float64
+	CpuFrames       int
+	CpuInit         bool
+	StatFrames      int
+	FrameStart      time.Time
+	TotalFrameMs    float64
+	FrameInit       bool
+	TBV             bool
+	CTB             bool
 }
 
 func New_Game() *Engine {
@@ -125,22 +125,22 @@ func New_Game() *Engine {
 		UpdateRate:    60,
 		FrameRate:     0,
 		MaxFrameSkip:  10,
-		level:         -1, // force first ChangeSprites call to load
-		confirmFrames: 0,
-		maxTPS:        monitorRefreshRate(),
+		Level:         -1,
+		ConfirmFrames: 0,
+		MaxTPS:        monitorRefreshRate(),
 		TBV:           false,
 		CTB:           false,
 	}
 }
 
 func (e *Engine) ChangeSprites(level, cts int) (*ebiten.Image, *ebiten.Image, *ebiten.Image) {
-	if level == e.level {
+	if level == e.Level {
 		return e.FLTS, e.RPG, e.RPG2
 	}
 	e.FLTS = e.LoadImageSafe("AF/LAF/FTS.png")
 	e.RPG = e.LoadImageSafe("AF/LAF/RPG/TSLL" + fmt.Sprint(cts) + ".png")
 	e.RPG2 = e.LoadImageSafe("AF/LAF/RPG/TSDL" + fmt.Sprint(cts) + ".png")
-	e.level = level
+	e.Level = level
 	return e.FLTS, e.RPG, e.RPG2
 }
 
@@ -150,11 +150,8 @@ func (e *Engine) ChangeSprites(level, cts int) (*ebiten.Image, *ebiten.Image, *e
 var (
 	fontCache  = make(map[string]*text.GoTextFace)
 	cacheMutex sync.Mutex
-	// Replace with your actual embedded font data
-	defaultFontData = []byte{} // Put your default font bytes here if not embedding
 )
 
-// getSystemFontDirs returns standard font directories for the current OS This covers Windows, macOS, and ALL Linux distros (Arch, Fedora, Ubuntu, etc.).
 func getSystemFontDirs() []string {
 	switch runtime.GOOS {
 	case "windows":
@@ -169,7 +166,6 @@ func getSystemFontDirs() []string {
 			filepath.Join(os.Getenv("HOME"), "Library", "Fonts"),
 		}
 	case "linux", "freebsd", "openbsd":
-		// Standard Fontconfig directories used by ALL major distros
 		return []string{
 			"/usr/share/fonts",
 			"/usr/local/share/fonts",
@@ -181,7 +177,6 @@ func getSystemFontDirs() []string {
 	}
 }
 
-// findFirstValidFont scans system directories for the first valid .ttf, .otf, or .ttc file.
 func findFirstValidFont() (string, error) {
 	dirs := getSystemFontDirs()
 	extensions := []string{".ttf", ".otf", ".ttc"}
@@ -213,17 +208,10 @@ func findFirstValidFont() (string, error) {
 	return "", os.ErrNotExist
 }
 
-/*
-This function just draws text you input at any x, y position you want
-You can even change the size if that's what you want And you can change the color
-And a new thing is that if the font is non-existent that is no longer a concern because it will use a system font
-Whichever one really Exists first So realistically People won't have to deal with any Major problems really
-*/
 func (e *Engine) DrawText(screen *ebiten.Image, msg string, x, y, size int, clr color.Color, fontFileName string) {
 	var face *text.GoTextFace
 	var err error
 
-	// 1. Attempt to load the specified custom font
 	data, err := os.ReadFile(fontFileName)
 	if err == nil {
 		source, err := text.NewGoTextFaceSource(bytes.NewReader(data))
@@ -235,7 +223,6 @@ func (e *Engine) DrawText(screen *ebiten.Image, msg string, x, y, size int, clr 
 	if face == nil {
 		log.Printf("Custom font '%s' failed (%v). Scanning system fonts...", fontFileName, err)
 
-		// 2. Fallback: Scan standard system directories for ANY valid font
 		systemFontPath, err := findFirstValidFont()
 		if err != nil {
 			log.Fatalf("Critical: No custom font found and no system fonts detected in standard directories.")
@@ -260,11 +247,7 @@ func (e *Engine) DrawText(screen *ebiten.Image, msg string, x, y, size int, clr 
 	text.Draw(screen, msg, face, &opts)
 }
 
-/*
-This function was created for the text box and that is where it shall remain
-*/
 func (e *Engine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x2, y2, size int, clr color.Color, fontFileName string) {
-	// Load the face once for measuring
 	data, err := os.ReadFile(fontFileName)
 	if err != nil {
 		systemFontPath, _ := findFirstValidFont()
@@ -273,7 +256,7 @@ func (e *Engine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x2, y2,
 	source, _ := text.NewGoTextFaceSource(bytes.NewReader(data))
 	face := &text.GoTextFace{Source: source, Size: float64(size)}
 
-	maxW := float64(x2-x) - 8 // small padding inside the box
+	maxW := float64(x2-x) - 8
 	lineHeight := size + 4
 
 	words := strings.Fields(msg)
@@ -298,18 +281,13 @@ func (e *Engine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x2, y2,
 	if current != "" {
 		lines = append(lines, current)
 	}
-	// Draw each line using your existing DrawText
 	for i, line := range lines {
 		e.DrawText(screen, line, x+4, y+4+i*lineHeight, size, clr, fontFileName)
 	}
 }
 
-/*
-The simple text box is meant to show a simple text box No character sprite,
-just simply a fairly decent system that will in fact be put to good work
-*/
-func (e *Engine) simple_text_box(screen *ebiten.Image, x, y, x2, y2 int, msg string) {
-	if e.CTB == true || e.TBV == false {
+func (e *Engine) SimpleTextBox(screen *ebiten.Image, x, y, x2, y2 int, msg string) {
+	if e.CTB || !e.TBV {
 		return
 	}
 	ebitenutil.DrawRect(screen, float64(x), float64(y), float64(x2-x), float64(y2-y), color.RGBA{255, 255, 255, 255})
@@ -339,47 +317,43 @@ var padButtons = map[string]ebiten.StandardGamepadButton{
 	"select": ebiten.StandardGamepadButtonCenterLeft,
 }
 
-// Controller mapping
 func (e *Engine) Controller_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
-	e.dpadleftPad = padButtons[D_Left]
-	e.dpadRightPad = padButtons[D_right]
-	e.dpadUpPad = padButtons[D_up]
-	e.dpadDownPad = padButtons[D_down]
-	e.action_A_Pad = padButtons[A]
-	e.action_B_Pad = padButtons[B]
-	e.action_X_Pad = padButtons[X]
-	e.action_Y_Pad = padButtons[Y]
-	e.action_L1_Pad = padButtons[L1]
-	e.action_R1_Pad = padButtons[R1]
-	e.action_LT_Pad = padButtons[LT]
-	e.action_RT_Pad = padButtons[RT]
-	e.action_L3_Pad = padButtons[L3]
-	e.action_R3_Pad = padButtons[R3]
-	e.action_Select_Pad = padButtons[Select]
-	e.action_Start_Pad = padButtons[Start]
+	e.DpadLeftPad = padButtons[D_Left]
+	e.DpadRightPad = padButtons[D_right]
+	e.DpadUpPad = padButtons[D_up]
+	e.DpadDownPad = padButtons[D_down]
+	e.ActionAPad = padButtons[A]
+	e.ActionBPad = padButtons[B]
+	e.ActionXPad = padButtons[X]
+	e.ActionYPad = padButtons[Y]
+	e.ActionL1Pad = padButtons[L1]
+	e.ActionR1Pad = padButtons[R1]
+	e.ActionLTPad = padButtons[LT]
+	e.ActionRTPad = padButtons[RT]
+	e.ActionL3Pad = padButtons[L3]
+	e.ActionR3Pad = padButtons[R3]
+	e.ActionSelectPad = padButtons[Select]
+	e.ActionStartPad = padButtons[Start]
 }
 
-// Controller Usage
 func (e *Engine) ControllerUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
 	ids := ebiten.GamepadIDs()
 	if len(ids) == 0 {
 		return
 	}
 	id := ids[0]
-	// D-pad
-	if ebiten.IsStandardGamepadButtonPressed(id, e.dpadleftPad) {
+	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadLeftPad) {
 		dx = -1
 	}
-	if ebiten.IsStandardGamepadButtonPressed(id, e.dpadRightPad) {
+	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadRightPad) {
 		dx = 1
 	}
-	if ebiten.IsStandardGamepadButtonPressed(id, e.dpadUpPad) {
+	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadUpPad) {
 		dy = -1
 	}
-	if ebiten.IsStandardGamepadButtonPressed(id, e.dpadDownPad) {
+	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadDownPad) {
 		dy = 1
 	}
-	// Left stick
 	const threshold = 0.4
 	if ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical) < -threshold {
 		dy = -1
@@ -393,23 +367,18 @@ func (e *Engine) ControllerUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, 
 	if ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal) > threshold {
 		dx = 1
 	}
-	// Face buttons
-	A = ebiten.IsStandardGamepadButtonPressed(id, e.action_A_Pad)
-	B = ebiten.IsStandardGamepadButtonPressed(id, e.action_B_Pad)
-	X = ebiten.IsStandardGamepadButtonPressed(id, e.action_X_Pad)
-	Y = ebiten.IsStandardGamepadButtonPressed(id, e.action_Y_Pad)
-	// Shoulders
-	L1 = ebiten.IsStandardGamepadButtonPressed(id, e.action_L1_Pad)
-	R1 = ebiten.IsStandardGamepadButtonPressed(id, e.action_R1_Pad)
-	// Triggers (analog, but returning bool for now)
-	LT = ebiten.IsStandardGamepadButtonPressed(id, e.action_LT_Pad)
-	RT = ebiten.IsStandardGamepadButtonPressed(id, e.action_RT_Pad)
-	// Stick clicks
-	L3 = ebiten.IsStandardGamepadButtonPressed(id, e.action_L3_Pad)
-	R3 = ebiten.IsStandardGamepadButtonPressed(id, e.action_R3_Pad)
-	// System buttons
-	Start = ebiten.IsStandardGamepadButtonPressed(id, e.action_Start_Pad)
-	Select = ebiten.IsStandardGamepadButtonPressed(id, e.action_Select_Pad)
+	A = ebiten.IsStandardGamepadButtonPressed(id, e.ActionAPad)
+	B = ebiten.IsStandardGamepadButtonPressed(id, e.ActionBPad)
+	X = ebiten.IsStandardGamepadButtonPressed(id, e.ActionXPad)
+	Y = ebiten.IsStandardGamepadButtonPressed(id, e.ActionYPad)
+	L1 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionL1Pad)
+	R1 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionR1Pad)
+	LT = ebiten.IsStandardGamepadButtonPressed(id, e.ActionLTPad)
+	RT = ebiten.IsStandardGamepadButtonPressed(id, e.ActionRTPad)
+	L3 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionL3Pad)
+	R3 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionR3Pad)
+	Start = ebiten.IsStandardGamepadButtonPressed(id, e.ActionStartPad)
+	Select = ebiten.IsStandardGamepadButtonPressed(id, e.ActionSelectPad)
 	return
 }
 
@@ -417,82 +386,75 @@ func (e *Engine) ControllerUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, 
 // Programmable Keyboard Support
 // ---------------------------------------------------------------------------
 var keyButtons = map[string]ebiten.Key{
-	// Letters
-	"a": ebiten.KeyA,
-	"b": ebiten.KeyB,
-	"c": ebiten.KeyC,
-	"d": ebiten.KeyD,
-	"e": ebiten.KeyE,
-	"f": ebiten.KeyF,
-	"g": ebiten.KeyG,
-	"h": ebiten.KeyH,
-	"i": ebiten.KeyI,
-	"j": ebiten.KeyJ,
-	"k": ebiten.KeyK,
-	"l": ebiten.KeyL,
-	"m": ebiten.KeyM,
-	"n": ebiten.KeyN,
-	"o": ebiten.KeyO,
-	"p": ebiten.KeyP,
-	"q": ebiten.KeyQ,
-	"r": ebiten.KeyR,
-	"s": ebiten.KeyS,
-	"t": ebiten.KeyT,
-	"u": ebiten.KeyU,
-	"v": ebiten.KeyV,
-	"w": ebiten.KeyW,
-	"x": ebiten.KeyX,
-	"y": ebiten.KeyY,
-	"z": ebiten.KeyZ,
-	// Numbers
-	"0": ebiten.KeyDigit0,
-	"1": ebiten.KeyDigit1,
-	"2": ebiten.KeyDigit2,
-	"3": ebiten.KeyDigit3,
-	"4": ebiten.KeyDigit4,
-	"5": ebiten.KeyDigit5,
-	"6": ebiten.KeyDigit6,
-	"7": ebiten.KeyDigit7,
-	"8": ebiten.KeyDigit8,
-	"9": ebiten.KeyDigit9,
-	// Arrows
-	"up":    ebiten.KeyArrowUp,
-	"down":  ebiten.KeyArrowDown,
-	"left":  ebiten.KeyArrowLeft,
-	"right": ebiten.KeyArrowRight,
-	// Function keys
-	"f1":  ebiten.KeyF1,
-	"f2":  ebiten.KeyF2,
-	"f3":  ebiten.KeyF3,
-	"f4":  ebiten.KeyF4,
-	"f5":  ebiten.KeyF5,
-	"f6":  ebiten.KeyF6,
-	"f7":  ebiten.KeyF7,
-	"f8":  ebiten.KeyF8,
-	"f9":  ebiten.KeyF9,
-	"f10": ebiten.KeyF10,
-	"f11": ebiten.KeyF11,
-	"f12": ebiten.KeyF12,
-	// Modifiers
-	"lshift": ebiten.KeyShiftLeft,
-	"rshift": ebiten.KeyShiftRight,
-	"lctrl":  ebiten.KeyControlLeft,
-	"rctrl":  ebiten.KeyControlRight,
-	"lalt":   ebiten.KeyAltLeft,
-	"ralt":   ebiten.KeyAltRight,
-	// Special
-	"space":     ebiten.KeySpace,
-	"enter":     ebiten.KeyEnter,
-	"escape":    ebiten.KeyEscape,
-	"tab":       ebiten.KeyTab,
-	"backspace": ebiten.KeyBackspace,
-	"delete":    ebiten.KeyDelete,
-	"insert":    ebiten.KeyInsert,
-	"home":      ebiten.KeyHome,
-	"end":       ebiten.KeyEnd,
-	"pageup":    ebiten.KeyPageUp,
-	"pagedown":  ebiten.KeyPageDown,
-	// Punctuation
+	"a":            ebiten.KeyA,
+	"b":            ebiten.KeyB,
+	"c":            ebiten.KeyC,
+	"d":            ebiten.KeyD,
+	"e":            ebiten.KeyE,
+	"f":            ebiten.KeyF,
+	"g":            ebiten.KeyG,
+	"h":            ebiten.KeyH,
+	"i":            ebiten.KeyI,
+	"j":            ebiten.KeyJ,
+	"k":            ebiten.KeyK,
+	"l":            ebiten.KeyL,
+	"m":            ebiten.KeyM,
+	"n":            ebiten.KeyN,
+	"o":            ebiten.KeyO,
+	"p":            ebiten.KeyP,
+	"q":            ebiten.KeyQ,
+	"r":            ebiten.KeyR,
+	"s":            ebiten.KeyS,
+	"t":            ebiten.KeyT,
+	"u":            ebiten.KeyU,
+	"v":            ebiten.KeyV,
+	"w":            ebiten.KeyW,
+	"x":            ebiten.KeyX,
+	"y":            ebiten.KeyY,
+	"z":            ebiten.KeyZ,
+	"0":            ebiten.KeyDigit0,
+	"1":            ebiten.KeyDigit1,
+	"2":            ebiten.KeyDigit2,
+	"3":            ebiten.KeyDigit3,
+	"4":            ebiten.KeyDigit4,
+	"5":            ebiten.KeyDigit5,
+	"6":            ebiten.KeyDigit6,
+	"7":            ebiten.KeyDigit7,
+	"8":            ebiten.KeyDigit8,
+	"9":            ebiten.KeyDigit9,
+	"up":           ebiten.KeyArrowUp,
+	"down":         ebiten.KeyArrowDown,
+	"left":         ebiten.KeyArrowLeft,
+	"right":        ebiten.KeyArrowRight,
+	"f1":           ebiten.KeyF1,
+	"f2":           ebiten.KeyF2,
+	"f3":           ebiten.KeyF3,
+	"f4":           ebiten.KeyF4,
+	"f5":           ebiten.KeyF5,
+	"f6":           ebiten.KeyF6,
+	"f7":           ebiten.KeyF7,
+	"f8":           ebiten.KeyF8,
+	"f9":           ebiten.KeyF9,
+	"f10":          ebiten.KeyF10,
+	"f11":          ebiten.KeyF11,
+	"f12":          ebiten.KeyF12,
+	"lshift":       ebiten.KeyShiftLeft,
+	"rshift":       ebiten.KeyShiftRight,
+	"lctrl":        ebiten.KeyControlLeft,
+	"rctrl":        ebiten.KeyControlRight,
+	"lalt":         ebiten.KeyAltLeft,
+	"ralt":         ebiten.KeyAltRight,
+	"space":        ebiten.KeySpace,
+	"enter":        ebiten.KeyEnter,
+	"escape":       ebiten.KeyEscape,
+	"tab":          ebiten.KeyTab,
+	"backspace":    ebiten.KeyBackspace,
+	"delete":       ebiten.KeyDelete,
+	"insert":       ebiten.KeyInsert,
+	"home":         ebiten.KeyHome,
+	"end":          ebiten.KeyEnd,
+	"pageup":       ebiten.KeyPageUp,
+	"pagedown":     ebiten.KeyPageDown,
 	"comma":        ebiten.KeyComma,
 	"period":       ebiten.KeyPeriod,
 	"slash":        ebiten.KeySlash,
@@ -506,58 +468,50 @@ var keyButtons = map[string]ebiten.Key{
 	"backquote":    ebiten.KeyBackquote,
 }
 
-// Keyboard mapping
 func (e *Engine) Keyboard_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
-	e.dpadleftKey = keyButtons[D_Left]
-	e.dpadRightKey = keyButtons[D_right]
-	e.dpadUpKey = keyButtons[D_up]
-	e.dpadDownKey = keyButtons[D_down]
-	e.action_A_Key = keyButtons[A]
-	e.action_B_Key = keyButtons[B]
-	e.action_X_Key = keyButtons[X]
-	e.action_Y_Key = keyButtons[Y]
-	e.action_L1_Key = keyButtons[L1]
-	e.action_R1_Key = keyButtons[R1]
-	e.action_LT_Key = keyButtons[LT]
-	e.action_RT_Key = keyButtons[RT]
-	e.action_L3_Key = keyButtons[L3]
-	e.action_R3_Key = keyButtons[R3]
-	e.action_Select_Key = keyButtons[Select]
-	e.action_Start_Key = keyButtons[Start]
+	e.DpadLeftKey = keyButtons[D_Left]
+	e.DpadRightKey = keyButtons[D_right]
+	e.DpadUpKey = keyButtons[D_up]
+	e.DpadDownKey = keyButtons[D_down]
+	e.ActionAKey = keyButtons[A]
+	e.ActionBKey = keyButtons[B]
+	e.ActionXKey = keyButtons[X]
+	e.ActionYKey = keyButtons[Y]
+	e.ActionL1Key = keyButtons[L1]
+	e.ActionR1Key = keyButtons[R1]
+	e.ActionLTKey = keyButtons[LT]
+	e.ActionRTKey = keyButtons[RT]
+	e.ActionL3Key = keyButtons[L3]
+	e.ActionR3Key = keyButtons[R3]
+	e.ActionSelectKey = keyButtons[Select]
+	e.ActionStartKey = keyButtons[Start]
 }
 
-// Keyboard Usage
 func (e *Engine) KeyboardUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
-	// D-pad
-	if ebiten.IsKeyPressed(e.dpadleftKey) {
+	if ebiten.IsKeyPressed(e.DpadLeftKey) {
 		dx = -1
 	}
-	if ebiten.IsKeyPressed(e.dpadRightKey) {
+	if ebiten.IsKeyPressed(e.DpadRightKey) {
 		dx = 1
 	}
-	if ebiten.IsKeyPressed(e.dpadUpKey) {
+	if ebiten.IsKeyPressed(e.DpadUpKey) {
 		dy = -1
 	}
-	if ebiten.IsKeyPressed(e.dpadDownKey) {
+	if ebiten.IsKeyPressed(e.DpadDownKey) {
 		dy = 1
 	}
-	// Face buttons
-	A = ebiten.IsKeyPressed(e.action_A_Key)
-	B = ebiten.IsKeyPressed(e.action_B_Key)
-	X = ebiten.IsKeyPressed(e.action_X_Key)
-	Y = ebiten.IsKeyPressed(e.action_Y_Key)
-	// Shoulders
-	L1 = ebiten.IsKeyPressed(e.action_L1_Key)
-	R1 = ebiten.IsKeyPressed(e.action_R1_Key)
-	// Triggers
-	LT = ebiten.IsKeyPressed(e.action_LT_Key)
-	RT = ebiten.IsKeyPressed(e.action_RT_Key)
-	// Stick clicks
-	L3 = ebiten.IsKeyPressed(e.action_L3_Key)
-	R3 = ebiten.IsKeyPressed(e.action_R3_Key)
-	// System buttons
-	Start = ebiten.IsKeyPressed(e.action_Start_Key)
-	Select = ebiten.IsKeyPressed(e.action_Select_Key)
+	A = ebiten.IsKeyPressed(e.ActionAKey)
+	B = ebiten.IsKeyPressed(e.ActionBKey)
+	X = ebiten.IsKeyPressed(e.ActionXKey)
+	Y = ebiten.IsKeyPressed(e.ActionYKey)
+	L1 = ebiten.IsKeyPressed(e.ActionL1Key)
+	R1 = ebiten.IsKeyPressed(e.ActionR1Key)
+	LT = ebiten.IsKeyPressed(e.ActionLTKey)
+	RT = ebiten.IsKeyPressed(e.ActionRTKey)
+	L3 = ebiten.IsKeyPressed(e.ActionL3Key)
+	R3 = ebiten.IsKeyPressed(e.ActionR3Key)
+	Start = ebiten.IsKeyPressed(e.ActionStartKey)
+	Select = ebiten.IsKeyPressed(e.ActionSelectKey)
 	return
 }
 
@@ -594,7 +548,7 @@ func (e *Engine) GetVisibleRange(offsetX, offsetY, screenW, screenH float64) (le
 }
 
 // ---------------------------------------------------------------------------
-// Binary Pack / Unpack (same format as before: [i4 count][d * count])
+// Binary Pack / Unpack
 // ---------------------------------------------------------------------------
 func PackTable(data []float64) []byte {
 	buf := new(bytes.Buffer)
@@ -635,19 +589,18 @@ func ensureDirectoryExists(path string) error {
 }
 
 type SaveData struct {
-	Version     float64 // e.g. 1.0 -- bump when layout changes
+	Version     float64
 	File_number float64
-	Player      []float64 // position, health, etc.
-	World       []float64 // world state
-	Inventory   []float64 // length-prefixed items
-	Flags       []float64 // booleans as 0/1
+	Player      []float64
+	World       []float64
+	Inventory   []float64
+	Flags       []float64
 }
 
 func (e *Engine) Save(data *SaveData, directory, filename string) error {
 	if err := ensureDirectoryExists(directory); err != nil {
 		return fmt.Errorf("error creating directory: %w", err)
 	}
-	// -------------------------------------------------------------------------
 	buf := new(bytes.Buffer)
 	buf.Write(PackTable([]float64{data.Version}))
 	buf.Write(PackTable([]float64{data.File_number}))
@@ -655,7 +608,6 @@ func (e *Engine) Save(data *SaveData, directory, filename string) error {
 	buf.Write(PackTable(data.World))
 	buf.Write(PackTable(data.Inventory))
 	buf.Write(PackTable(data.Flags))
-	// -------------------------------------------------------------------------
 	fullPath := filepath.Join(directory, filename)
 	if err := os.WriteFile(fullPath, buf.Bytes(), 0o644); err != nil {
 		return fmt.Errorf("error writing file: %w", err)
@@ -699,8 +651,6 @@ func (e *Engine) Load(directory, filename string) (*SaveData, error) {
 // ---------------------------------------------------------------------------
 // Y-Sorting
 // ---------------------------------------------------------------------------
-// YSortable is the interface objects in the list must satisfy for Y-sorting.
-
 func (e *Engine) YSorting(loo []Drawable) {
 	sort.Slice(loo, func(i, j int) bool {
 		return loo[i].Y() < loo[j].Y()
@@ -708,7 +658,7 @@ func (e *Engine) YSorting(loo []Drawable) {
 }
 
 // ---------------------------------------------------------------------------
-// drawing
+// Drawing
 // ---------------------------------------------------------------------------
 func (e *Engine) DrawObjects(loo []Drawable) {
 	for _, obj := range loo {
@@ -716,19 +666,17 @@ func (e *Engine) DrawObjects(loo []Drawable) {
 	}
 }
 
-// This one probably is going to go unused.
 func (e *Engine) DrawToBuffer(buffer *ebiten.Image, fn func(*ebiten.Image)) {
 	fn(buffer)
-	e.Screen.DrawImage(buffer, nil) // blit buffer → screen
+	e.Screen.DrawImage(buffer, nil)
 }
 
 // ---------------------------------------------------------------------------
-// Game Loop (Ebitengine-native)
+// Game Loop
 // ---------------------------------------------------------------------------
-// SetRate configures the update rate
 func (e *Engine) FPS(frameRate int) {
-	if e.maxTPS > 0 && frameRate > e.maxTPS {
-		frameRate = e.maxTPS
+	if e.MaxTPS > 0 && frameRate > e.MaxTPS {
+		frameRate = e.MaxTPS
 	}
 	e.FrameRate = frameRate
 	ebiten.SetTPS(frameRate)
@@ -737,7 +685,7 @@ func (e *Engine) FPS(frameRate int) {
 func (e *Engine) TPSOptions() []int {
 	var opts []int
 	for _, r := range []int{30, 60, 90, 120, 144, 180, 240} {
-		if r <= e.maxTPS {
+		if r <= e.MaxTPS {
 			opts = append(opts, r)
 		}
 	}
@@ -747,7 +695,6 @@ func (e *Engine) TPSOptions() []int {
 // ---------------------------------------------------------------------------
 // Utilities
 // ---------------------------------------------------------------------------
-// ToInt is the Lua "make integers be there" helper.
 func (e *Engine) ToInt(value float64) float64 {
 	return math.Floor(value + 0.5)
 }
@@ -755,7 +702,6 @@ func (e *Engine) ToInt(value float64) float64 {
 // ---------------------------------------------------------------------------
 // Rectangle Collision
 // ---------------------------------------------------------------------------
-
 type CollisionResult struct {
 	Hit      bool
 	X, Y     float64
@@ -764,7 +710,7 @@ type CollisionResult struct {
 
 func (e *Engine) Rectangles(rects []Rect, hitbox *Rect) CollisionResult {
 	var lastReaction string
-	for i := 0; i < 4; i++ { // max 4 iterations to prevent infinite loops
+	for i := 0; i < 4; i++ {
 		hR := hitbox.Right()
 		hB := hitbox.Bottom()
 		found := false
@@ -802,7 +748,6 @@ func (e *Engine) Rectangles(rects []Rect, hitbox *Rect) CollisionResult {
 	return CollisionResult{lastReaction != "", 0, 0, lastReaction}
 }
 
-// Overlap checks if hitbox overlaps any rect in the slice.
 func (e *Engine) Overlap(rects []Rect, hitbox Rect) bool {
 	hR := hitbox.Right()
 	hB := hitbox.Bottom()
@@ -824,7 +769,7 @@ type Interactable interface {
 func (e *Engine) FindOverlap(hitbox Rect) Interactable {
 	hR := hitbox.Right()
 	hB := hitbox.Bottom()
-	for _, o := range e.allObjects {
+	for _, o := range e.AllObjects {
 		ii, ok := o.(Interactable)
 		if !ok {
 			continue
@@ -839,12 +784,11 @@ func (e *Engine) FindOverlap(hitbox Rect) Interactable {
 	return nil
 }
 
-// ---------------------------------------------------------
 func (e *Engine) FindAllOverlaps(hitbox Rect) []Interactable {
 	var results []Interactable
 	hR := hitbox.Right()
 	hB := hitbox.Bottom()
-	for _, o := range e.allObjects {
+	for _, o := range e.AllObjects {
 		ii, ok := o.(Interactable)
 		if !ok {
 			continue
@@ -862,7 +806,6 @@ func (e *Engine) FindAllOverlaps(hitbox Rect) []Interactable {
 // ---------------------------------------------------------------------------
 // Meta Text File Maker
 // ---------------------------------------------------------------------------
-
 var validDestinations = map[string]bool{
 	"Desktop": true, "Music": true, "Pictures": true,
 	"Videos": true, "Documents": true, "Evil_folder": true,
@@ -905,7 +848,6 @@ func (e *Engine) Message(fn, name string, sentences []string, destination string
 	if err := os.WriteFile(ffp, buf.Bytes(), 0o644); err != nil {
 		return fmt.Errorf("error opening file: %w", err)
 	}
-	// Open with default application
 	openFile(ffp)
 	return nil
 }
@@ -943,14 +885,12 @@ func openFile(path string) {
 }
 
 // ---------------------------------------------------------------------------
-// Image Loading (with fallback)
+// Image Loading
 // ---------------------------------------------------------------------------
-
 func normalizePath(p string) string {
 	p = strings.ReplaceAll(p, "\\", "/")
-	// Strip drive letter prefix like "C:/"
 	if len(p) >= 2 && p[1] == ':' {
-		p = p[3:] // skip "C:/"
+		p = p[3:]
 	}
 	p = strings.TrimLeft(p, "/")
 	return p
@@ -979,10 +919,8 @@ func (e *Engine) LoadImageSafe(imagePath string) *ebiten.Image {
 }
 
 // ---------------------------------------------------------------------------
-// Quad Cache (sprite sheet tile grid)
+// Quad Cache
 // ---------------------------------------------------------------------------
-
-// QuadCache stores source rectangles for a tile grid on a sprite sheet.
 type QuadCache struct {
 	Quads []image.Rectangle
 }
@@ -992,14 +930,12 @@ func (e *Engine) InitQuadCache(img *ebiten.Image, tileSize int, cache *QuadCache
 	w, h := bounds.Dx(), bounds.Dy()
 	cols := w / tileSize
 	rows := h / tileSize
-	id := 0
 	for y := 0; y < rows; y++ {
 		for x := 0; x < cols; x++ {
 			cache.Quads = append(cache.Quads, image.Rect(
 				x*tileSize, y*tileSize,
 				(x+1)*tileSize, (y+1)*tileSize,
 			))
-			id++
 		}
 	}
 }
@@ -1007,7 +943,6 @@ func (e *Engine) InitQuadCache(img *ebiten.Image, tileSize int, cache *QuadCache
 // ---------------------------------------------------------------------------
 // Table Equality
 // ---------------------------------------------------------------------------
-
 func (e *Engine) TablesEqual(t1, t2 []float64) bool {
 	if len(t1) != len(t2) {
 		return false
@@ -1029,7 +964,6 @@ type memstats struct {
 
 func memUsage() (kb, mb, gb float64) {
 	var m memstats
-	// On Linux, read /proc/self/statm; on Windows, use GlobalMemoryStatusEx
 	if runtime.GOOS == "linux" {
 		data, err := os.ReadFile("/proc/self/statm")
 		if err == nil {
@@ -1045,7 +979,6 @@ func memUsage() (kb, mb, gb float64) {
 	return
 }
 
-// windowsMemUsage uses the Windows API to get working set size.
 func windowsMemUsage() float64 {
 	type memoryStatusEx struct {
 		DwLength                uint32
@@ -1063,18 +996,16 @@ func windowsMemUsage() float64 {
 	}
 	var stat memoryStatusEx
 	stat.DwLength = uint32(unsafe.Sizeof(stat))
-	// Call GlobalMemoryStatusEx via syscall
-	// (simplified: use /proc on Linux, basic on others)
 	return 0
 }
+
 func (e *Engine) StatLog(fps int, tbl []Drawable) {
-	e.statFrames++
-	if e.statFrames < fps {
+	e.StatFrames++
+	if e.StatFrames < fps {
 		return
 	}
-	e.statFrames = 0
+	e.StatFrames = 0
 
-	// RAM
 	kb, mb, gb := memUsage()
 	switch {
 	case gb >= 1:
@@ -1085,31 +1016,27 @@ func (e *Engine) StatLog(fps int, tbl []Drawable) {
 		log.Printf("RAM: %.2f KB", kb)
 	}
 
-	// Frame budget
 	budgetMs := 1000.0 / float64(fps)
 	codeMs := e.UpdateMs + e.DrawMs
-	overheadMs := e.totalFrameMs - codeMs
+	overheadMs := e.TotalFrameMs - codeMs
 
-	// CPU EMA (your existing logic)
 	const alpha = 0.05
-	if !e.cpuInit {
-		e.cpuAvg = codeMs
-		e.cpuMin = codeMs
-		e.cpuInit = true
+	if !e.CpuInit {
+		e.CpuAvg = codeMs
+		e.CpuMin = codeMs
+		e.CpuInit = true
 	} else {
-		e.cpuAvg += alpha * (codeMs - e.cpuAvg)
-		if codeMs < e.cpuMin {
-			e.cpuMin = codeMs
+		e.CpuAvg += alpha * (codeMs - e.CpuAvg)
+		if codeMs < e.CpuMin {
+			e.CpuMin = codeMs
 		}
 	}
-	if codeMs > e.cpuWorst {
-		e.cpuWorst = codeMs
+	if codeMs > e.CpuWorst {
+		e.CpuWorst = codeMs
 	}
 
-	// Status based on CODE % of budget (the part you control)
-	codePct := (e.cpuAvg / budgetMs) * 100
-	// Status based on TOTAL % of budget (catches dropped frames)
-	totalPct := (e.totalFrameMs / budgetMs) * 100
+	codePct := (e.CpuAvg / budgetMs) * 100
+	totalPct := (e.TotalFrameMs / budgetMs) * 100
 
 	status := "GOOD"
 	switch {
@@ -1130,14 +1057,14 @@ func (e *Engine) StatLog(fps int, tbl []Drawable) {
 	}
 
 	log.Printf("FRAME: %.2fms total (%.0f%%) | code: %.2fms (%.0f%%) | overhead: %.2fms | min: %.2fms | worst: %.2fms | %s",
-		e.totalFrameMs, totalPct,
-		e.cpuAvg, codePct,
+		e.TotalFrameMs, totalPct,
+		e.CpuAvg, codePct,
 		overheadMs,
-		e.cpuMin, e.cpuWorst,
+		e.CpuMin, e.CpuWorst,
 		status)
 
 	log.Printf("OBJECTS: %d | FPS: %.1f", len(tbl), ebiten.ActualFPS())
 
-	e.cpuWorst = 0
-	e.cpuMin = 1e9
+	e.CpuWorst = 0
+	e.CpuMin = 1e9
 }
