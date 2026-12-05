@@ -999,13 +999,16 @@ func windowsMemUsage() float64 {
 	return 0
 }
 
+/*
+This is meant to track whether the frames are being skipped, how much of the CPU the code is using,
+and what state the code is pretty much in in terms of the budget.
+*/
 func (e *Engine) StatLog(fps int, tbl []Drawable) {
 	e.StatFrames++
 	if e.StatFrames < fps {
 		return
 	}
 	e.StatFrames = 0
-
 	kb, mb, gb := memUsage()
 	switch {
 	case gb >= 1:
@@ -1015,11 +1018,9 @@ func (e *Engine) StatLog(fps int, tbl []Drawable) {
 	default:
 		log.Printf("RAM: %.2f KB", kb)
 	}
-
 	budgetMs := 1000.0 / float64(fps)
 	codeMs := e.UpdateMs + e.DrawMs
 	overheadMs := e.TotalFrameMs - codeMs
-
 	const alpha = 0.05
 	if !e.CpuInit {
 		e.CpuAvg = codeMs
@@ -1034,14 +1035,18 @@ func (e *Engine) StatLog(fps int, tbl []Drawable) {
 	if codeMs > e.CpuWorst {
 		e.CpuWorst = codeMs
 	}
-
 	codePct := (e.CpuAvg / budgetMs) * 100
 	totalPct := (e.TotalFrameMs / budgetMs) * 100
-
 	status := "GOOD"
 	switch {
 	case totalPct > 115:
 		status = "FRAME DROPPED"
+	case codePct >= 500:
+		status = "At this point you must be trying to be unoptimized but that's okay I heard it's the cool thing to do"
+	case codePct >= 400:
+		status = "Okay this is getting ridiculous"
+	case codePct >= 250:
+		status = "At this point you're trying to get all of my dialogue"
 	case codePct >= 200:
 		status = "May the god Emperor have mercy on us all"
 	case codePct >= 160:
@@ -1055,16 +1060,13 @@ func (e *Engine) StatLog(fps int, tbl []Drawable) {
 	case codePct >= 30:
 		status = "OK"
 	}
-
 	log.Printf("FRAME: %.2fms total (%.0f%%) | code: %.2fms (%.0f%%) | overhead: %.2fms | min: %.2fms | worst: %.2fms | %s",
 		e.TotalFrameMs, totalPct,
 		e.CpuAvg, codePct,
 		overheadMs,
 		e.CpuMin, e.CpuWorst,
 		status)
-
 	log.Printf("OBJECTS: %d | FPS: %.1f", len(tbl), ebiten.ActualFPS())
-
 	e.CpuWorst = 0
 	e.CpuMin = 1e9
 }
