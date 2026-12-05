@@ -1,4 +1,4 @@
-module THE_ROBERT_ENGINE
+module the-Robert-engine
 
 go 1.26.10
 
