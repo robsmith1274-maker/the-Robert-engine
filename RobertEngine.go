@@ -1,4 +1,4 @@
-package main
+package Robert
 
 import (
 	"bytes"
@@ -48,7 +48,7 @@ type HitboxProvider interface {
 // ---------------------------------------------------------------------------
 // RobertEngine
 // ---------------------------------------------------------------------------
-type RobertEngine struct {
+type Engine struct {
 	ResolutionW       int
 	ResolutionH       int
 	Screen            *ebiten.Image // set each frame in Draw
@@ -120,8 +120,8 @@ type RobertEngine struct {
 	CTB               bool
 }
 
-func New_Game() *RobertEngine {
-	return &RobertEngine{
+func New_Game() *Engine {
+	return &Engine{
 		UpdateRate:    60,
 		FrameRate:     0,
 		MaxFrameSkip:  10,
@@ -133,7 +133,7 @@ func New_Game() *RobertEngine {
 	}
 }
 
-func (e *RobertEngine) ChangeSprites(level, cts int) (*ebiten.Image, *ebiten.Image, *ebiten.Image) {
+func (e *Engine) ChangeSprites(level, cts int) (*ebiten.Image, *ebiten.Image, *ebiten.Image) {
 	if level == e.level {
 		return e.FLTS, e.RPG, e.RPG2
 	}
@@ -219,7 +219,7 @@ You can even change the size if that's what you want And you can change the colo
 And a new thing is that if the font is non-existent that is no longer a concern because it will use a system font
 Whichever one really Exists first So realistically People won't have to deal with any Major problems really
 */
-func (e *RobertEngine) DrawText(screen *ebiten.Image, msg string, x, y, size int, clr color.Color, fontFileName string) {
+func (e *Engine) DrawText(screen *ebiten.Image, msg string, x, y, size int, clr color.Color, fontFileName string) {
 	var face *text.GoTextFace
 	var err error
 
@@ -263,7 +263,7 @@ func (e *RobertEngine) DrawText(screen *ebiten.Image, msg string, x, y, size int
 /*
 This function was created for the text box and that is where it shall remain
 */
-func (e *RobertEngine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x2, y2, size int, clr color.Color, fontFileName string) {
+func (e *Engine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x2, y2, size int, clr color.Color, fontFileName string) {
 	// Load the face once for measuring
 	data, err := os.ReadFile(fontFileName)
 	if err != nil {
@@ -308,7 +308,7 @@ func (e *RobertEngine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x
 The simple text box is meant to show a simple text box No character sprite,
 just simply a fairly decent system that will in fact be put to good work
 */
-func (e *RobertEngine) simple_text_box(screen *ebiten.Image, x, y, x2, y2 int, msg string) {
+func (e *Engine) simple_text_box(screen *ebiten.Image, x, y, x2, y2 int, msg string) {
 	if e.CTB == true || e.TBV == false {
 		return
 	}
@@ -340,7 +340,7 @@ var padButtons = map[string]ebiten.StandardGamepadButton{
 }
 
 // Controller mapping
-func (e *RobertEngine) Controller_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
+func (e *Engine) Controller_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
 	e.dpadleftPad = padButtons[D_Left]
 	e.dpadRightPad = padButtons[D_right]
 	e.dpadUpPad = padButtons[D_up]
@@ -360,7 +360,7 @@ func (e *RobertEngine) Controller_Rebind(D_Left, D_right, D_up, D_down, A, B, X,
 }
 
 // Controller Usage
-func (e *RobertEngine) ControllerUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
+func (e *Engine) ControllerUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
 	ids := ebiten.GamepadIDs()
 	if len(ids) == 0 {
 		return
@@ -507,7 +507,7 @@ var keyButtons = map[string]ebiten.Key{
 }
 
 // Keyboard mapping
-func (e *RobertEngine) Keyboard_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
+func (e *Engine) Keyboard_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
 	e.dpadleftKey = keyButtons[D_Left]
 	e.dpadRightKey = keyButtons[D_right]
 	e.dpadUpKey = keyButtons[D_up]
@@ -527,7 +527,7 @@ func (e *RobertEngine) Keyboard_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y
 }
 
 // Keyboard Usage
-func (e *RobertEngine) KeyboardUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
+func (e *Engine) KeyboardUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
 	// D-pad
 	if ebiten.IsKeyPressed(e.dpadleftKey) {
 		dx = -1
@@ -564,7 +564,7 @@ func (e *RobertEngine) KeyboardUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, 
 // ---------------------------------------------------------------------------
 // Resolution
 // ---------------------------------------------------------------------------
-func (e *RobertEngine) Resolution(windowW, windowH, displayW, displayH int) float64 {
+func (e *Engine) Resolution(windowW, windowH, displayW, displayH int) float64 {
 	e.ResolutionW = windowW
 	e.ResolutionH = windowH
 	scale := math.Min(float64(displayW)/float64(windowW), float64(displayH)/float64(windowH))
@@ -574,7 +574,7 @@ func (e *RobertEngine) Resolution(windowW, windowH, displayW, displayH int) floa
 // ---------------------------------------------------------------------------
 // Camera
 // ---------------------------------------------------------------------------
-func (e *RobertEngine) Camera(targetX, targetY, targetW, targetH float64) (float64, float64) {
+func (e *Engine) Camera(targetX, targetY, targetW, targetH float64) (float64, float64) {
 	tpw := targetW / 2
 	tph := targetH / 2
 	var camX, camY float64
@@ -585,7 +585,7 @@ func (e *RobertEngine) Camera(targetX, targetY, targetW, targetH float64) (float
 	return camX, camY
 }
 
-func (e *RobertEngine) GetVisibleRange(offsetX, offsetY, screenW, screenH float64) (left, right, top, bottom float64) {
+func (e *Engine) GetVisibleRange(offsetX, offsetY, screenW, screenH float64) (left, right, top, bottom float64) {
 	left = -offsetX
 	right = screenW - offsetX
 	top = -offsetY
@@ -643,7 +643,7 @@ type SaveData struct {
 	Flags       []float64 // booleans as 0/1
 }
 
-func (e *RobertEngine) Save(data *SaveData, directory, filename string) error {
+func (e *Engine) Save(data *SaveData, directory, filename string) error {
 	if err := ensureDirectoryExists(directory); err != nil {
 		return fmt.Errorf("error creating directory: %w", err)
 	}
@@ -663,7 +663,7 @@ func (e *RobertEngine) Save(data *SaveData, directory, filename string) error {
 	return nil
 }
 
-func (e *RobertEngine) Load(directory, filename string) (*SaveData, error) {
+func (e *Engine) Load(directory, filename string) (*SaveData, error) {
 	fullPath := filepath.Join(directory, filename)
 	content, err := os.ReadFile(fullPath)
 	if err != nil {
@@ -701,7 +701,7 @@ func (e *RobertEngine) Load(directory, filename string) (*SaveData, error) {
 // ---------------------------------------------------------------------------
 // YSortable is the interface objects in the list must satisfy for Y-sorting.
 
-func (e *RobertEngine) YSorting(loo []Drawable) {
+func (e *Engine) YSorting(loo []Drawable) {
 	sort.Slice(loo, func(i, j int) bool {
 		return loo[i].Y() < loo[j].Y()
 	})
@@ -710,14 +710,14 @@ func (e *RobertEngine) YSorting(loo []Drawable) {
 // ---------------------------------------------------------------------------
 // drawing
 // ---------------------------------------------------------------------------
-func (e *RobertEngine) DrawObjects(loo []Drawable) {
+func (e *Engine) DrawObjects(loo []Drawable) {
 	for _, obj := range loo {
 		obj.Draw(e.Screen, e.CamX, e.CamY)
 	}
 }
 
 // This one probably is going to go unused.
-func (e *RobertEngine) DrawToBuffer(buffer *ebiten.Image, fn func(*ebiten.Image)) {
+func (e *Engine) DrawToBuffer(buffer *ebiten.Image, fn func(*ebiten.Image)) {
 	fn(buffer)
 	e.Screen.DrawImage(buffer, nil) // blit buffer → screen
 }
@@ -726,7 +726,7 @@ func (e *RobertEngine) DrawToBuffer(buffer *ebiten.Image, fn func(*ebiten.Image)
 // Game Loop (Ebitengine-native)
 // ---------------------------------------------------------------------------
 // SetRate configures the update rate
-func (e *RobertEngine) FPS(frameRate int) {
+func (e *Engine) FPS(frameRate int) {
 	if e.maxTPS > 0 && frameRate > e.maxTPS {
 		frameRate = e.maxTPS
 	}
@@ -734,7 +734,7 @@ func (e *RobertEngine) FPS(frameRate int) {
 	ebiten.SetTPS(frameRate)
 }
 
-func (e *RobertEngine) TPSOptions() []int {
+func (e *Engine) TPSOptions() []int {
 	var opts []int
 	for _, r := range []int{30, 60, 90, 120, 144, 180, 240} {
 		if r <= e.maxTPS {
@@ -748,7 +748,7 @@ func (e *RobertEngine) TPSOptions() []int {
 // Utilities
 // ---------------------------------------------------------------------------
 // ToInt is the Lua "make integers be there" helper.
-func (e *RobertEngine) ToInt(value float64) float64 {
+func (e *Engine) ToInt(value float64) float64 {
 	return math.Floor(value + 0.5)
 }
 
@@ -762,7 +762,7 @@ type CollisionResult struct {
 	Reaction string
 }
 
-func (e *RobertEngine) Rectangles(rects []Rect, hitbox *Rect) CollisionResult {
+func (e *Engine) Rectangles(rects []Rect, hitbox *Rect) CollisionResult {
 	var lastReaction string
 	for i := 0; i < 4; i++ { // max 4 iterations to prevent infinite loops
 		hR := hitbox.Right()
@@ -803,7 +803,7 @@ func (e *RobertEngine) Rectangles(rects []Rect, hitbox *Rect) CollisionResult {
 }
 
 // Overlap checks if hitbox overlaps any rect in the slice.
-func (e *RobertEngine) Overlap(rects []Rect, hitbox Rect) bool {
+func (e *Engine) Overlap(rects []Rect, hitbox Rect) bool {
 	hR := hitbox.Right()
 	hB := hitbox.Bottom()
 	for _, rect := range rects {
@@ -821,7 +821,7 @@ type Interactable interface {
 	GetHB() Rect
 }
 
-func (e *RobertEngine) FindOverlap(hitbox Rect) Interactable {
+func (e *Engine) FindOverlap(hitbox Rect) Interactable {
 	hR := hitbox.Right()
 	hB := hitbox.Bottom()
 	for _, o := range e.allObjects {
@@ -840,7 +840,7 @@ func (e *RobertEngine) FindOverlap(hitbox Rect) Interactable {
 }
 
 // ---------------------------------------------------------
-func (e *RobertEngine) FindAllOverlaps(hitbox Rect) []Interactable {
+func (e *Engine) FindAllOverlaps(hitbox Rect) []Interactable {
 	var results []Interactable
 	hR := hitbox.Right()
 	hB := hitbox.Bottom()
@@ -891,7 +891,7 @@ func resolveMessagePath(fn, destination string) (string, error) {
 	return "", fmt.Errorf("invalid location: %s (use Desktop, Music, Pictures, Videos, Documents, Evil_folder, Good_folder, or Game_folder)", destination)
 }
 
-func (e *RobertEngine) Message(fn, name string, sentences []string, destination string) error {
+func (e *Engine) Message(fn, name string, sentences []string, destination string) error {
 	ffp, err := resolveMessagePath(fn, destination)
 	if err != nil {
 		log.Println("Invalid Location:", err)
@@ -910,7 +910,7 @@ func (e *RobertEngine) Message(fn, name string, sentences []string, destination 
 	return nil
 }
 
-func (e *RobertEngine) MessageSilent(fn, name string, sentences []string, destination string) error {
+func (e *Engine) MessageSilent(fn, name string, sentences []string, destination string) error {
 	ffp, err := resolveMessagePath(fn, destination)
 	if err != nil {
 		log.Println("Invalid Location:", err)
@@ -956,7 +956,7 @@ func normalizePath(p string) string {
 	return p
 }
 
-func (e *RobertEngine) LoadImageSafe(imagePath string) *ebiten.Image {
+func (e *Engine) LoadImageSafe(imagePath string) *ebiten.Image {
 	imagePath = normalizePath(imagePath)
 	fallbackPath := "AF/LAF/MTTS.png"
 
@@ -987,7 +987,7 @@ type QuadCache struct {
 	Quads []image.Rectangle
 }
 
-func (e *RobertEngine) InitQuadCache(img *ebiten.Image, tileSize int, cache *QuadCache) {
+func (e *Engine) InitQuadCache(img *ebiten.Image, tileSize int, cache *QuadCache) {
 	bounds := img.Bounds()
 	w, h := bounds.Dx(), bounds.Dy()
 	cols := w / tileSize
@@ -1008,7 +1008,7 @@ func (e *RobertEngine) InitQuadCache(img *ebiten.Image, tileSize int, cache *Qua
 // Table Equality
 // ---------------------------------------------------------------------------
 
-func (e *RobertEngine) TablesEqual(t1, t2 []float64) bool {
+func (e *Engine) TablesEqual(t1, t2 []float64) bool {
 	if len(t1) != len(t2) {
 		return false
 	}
@@ -1067,7 +1067,7 @@ func windowsMemUsage() float64 {
 	// (simplified: use /proc on Linux, basic on others)
 	return 0
 }
-func (e *RobertEngine) StatLog(fps int, tbl []Drawable) {
+func (e *Engine) StatLog(fps int, tbl []Drawable) {
 	e.statFrames++
 	if e.statFrames < fps {
 		return
