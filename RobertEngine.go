@@ -118,6 +118,7 @@ type Engine struct {
 	FrameInit       bool
 	TBV             bool
 	CTB             bool
+	levelDataFL      []float64
 }
 
 func New_Game() *Engine {
