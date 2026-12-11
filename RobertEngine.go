@@ -20,7 +20,6 @@ import (
 	"unsafe"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
@@ -118,7 +117,7 @@ type Engine struct {
 	FrameInit       bool
 	TBV             bool
 	CTB             bool
-	levelDataFL      []float64
+	levelDataFL     []float64
 }
 
 func New_Game() *Engine {
@@ -134,19 +133,8 @@ func New_Game() *Engine {
 	}
 }
 
-func (e *Engine) ChangeSprites(level, cts int) (*ebiten.Image, *ebiten.Image, *ebiten.Image) {
-	if level == e.Level {
-		return e.FLTS, e.RPG, e.RPG2
-	}
-	e.FLTS = e.LoadImageSafe("AF/LAF/FTS.png")
-	e.RPG = e.LoadImageSafe("AF/LAF/RPG/TSLL" + fmt.Sprint(cts) + ".png")
-	e.RPG2 = e.LoadImageSafe("AF/LAF/RPG/TSDL" + fmt.Sprint(cts) + ".png")
-	e.Level = level
-	return e.FLTS, e.RPG, e.RPG2
-}
-
 // ---------------------------------------------------------------------------
-// Drawing text and text box with text
+// Drawing text
 // ---------------------------------------------------------------------------
 var (
 	fontCache  = make(map[string]*text.GoTextFace)
@@ -285,226 +273,6 @@ func (e *Engine) DrawWrappedText(screen *ebiten.Image, msg string, x, y, x2, y2,
 	for i, line := range lines {
 		e.DrawText(screen, line, x+4, y+4+i*lineHeight, size, clr, fontFileName)
 	}
-}
-
-// ---------------------------------------------------------------------------
-// Programmable Controller Support
-// ---------------------------------------------------------------------------
-var padButtons = map[string]ebiten.StandardGamepadButton{
-	"up":     ebiten.StandardGamepadButtonLeftTop,
-	"down":   ebiten.StandardGamepadButtonLeftBottom,
-	"left":   ebiten.StandardGamepadButtonLeftLeft,
-	"right":  ebiten.StandardGamepadButtonLeftRight,
-	"a":      ebiten.StandardGamepadButtonRightBottom,
-	"b":      ebiten.StandardGamepadButtonRightRight,
-	"x":      ebiten.StandardGamepadButtonRightLeft,
-	"y":      ebiten.StandardGamepadButtonRightTop,
-	"l1":     ebiten.StandardGamepadButtonFrontTopLeft,
-	"r1":     ebiten.StandardGamepadButtonFrontTopRight,
-	"l2":     ebiten.StandardGamepadButtonFrontBottomLeft,
-	"r2":     ebiten.StandardGamepadButtonFrontBottomRight,
-	"l3":     ebiten.StandardGamepadButtonLeftStick,
-	"r3":     ebiten.StandardGamepadButtonRightStick,
-	"start":  ebiten.StandardGamepadButtonCenterRight,
-	"select": ebiten.StandardGamepadButtonCenterLeft,
-}
-
-func (e *Engine) Controller_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
-	e.DpadLeftPad = padButtons[D_Left]
-	e.DpadRightPad = padButtons[D_right]
-	e.DpadUpPad = padButtons[D_up]
-	e.DpadDownPad = padButtons[D_down]
-	e.ActionAPad = padButtons[A]
-	e.ActionBPad = padButtons[B]
-	e.ActionXPad = padButtons[X]
-	e.ActionYPad = padButtons[Y]
-	e.ActionL1Pad = padButtons[L1]
-	e.ActionR1Pad = padButtons[R1]
-	e.ActionLTPad = padButtons[LT]
-	e.ActionRTPad = padButtons[RT]
-	e.ActionL3Pad = padButtons[L3]
-	e.ActionR3Pad = padButtons[R3]
-	e.ActionSelectPad = padButtons[Select]
-	e.ActionStartPad = padButtons[Start]
-}
-
-func (e *Engine) ControllerUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
-	ids := ebiten.GamepadIDs()
-	if len(ids) == 0 {
-		return
-	}
-	id := ids[0]
-	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadLeftPad) {
-		dx = -1
-	}
-	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadRightPad) {
-		dx = 1
-	}
-	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadUpPad) {
-		dy = -1
-	}
-	if ebiten.IsStandardGamepadButtonPressed(id, e.DpadDownPad) {
-		dy = 1
-	}
-	const threshold = 0.4
-	if ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical) < -threshold {
-		dy = -1
-	}
-	if ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical) > threshold {
-		dy = 1
-	}
-	if ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal) < -threshold {
-		dx = -1
-	}
-	if ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal) > threshold {
-		dx = 1
-	}
-	A = ebiten.IsStandardGamepadButtonPressed(id, e.ActionAPad)
-	B = ebiten.IsStandardGamepadButtonPressed(id, e.ActionBPad)
-	X = ebiten.IsStandardGamepadButtonPressed(id, e.ActionXPad)
-	Y = ebiten.IsStandardGamepadButtonPressed(id, e.ActionYPad)
-	L1 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionL1Pad)
-	R1 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionR1Pad)
-	LT = ebiten.IsStandardGamepadButtonPressed(id, e.ActionLTPad)
-	RT = ebiten.IsStandardGamepadButtonPressed(id, e.ActionRTPad)
-	L3 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionL3Pad)
-	R3 = ebiten.IsStandardGamepadButtonPressed(id, e.ActionR3Pad)
-	Start = ebiten.IsStandardGamepadButtonPressed(id, e.ActionStartPad)
-	Select = ebiten.IsStandardGamepadButtonPressed(id, e.ActionSelectPad)
-	return
-}
-
-// ---------------------------------------------------------------------------
-// Programmable Keyboard Support
-// ---------------------------------------------------------------------------
-var keyButtons = map[string]ebiten.Key{
-	"a":            ebiten.KeyA,
-	"b":            ebiten.KeyB,
-	"c":            ebiten.KeyC,
-	"d":            ebiten.KeyD,
-	"e":            ebiten.KeyE,
-	"f":            ebiten.KeyF,
-	"g":            ebiten.KeyG,
-	"h":            ebiten.KeyH,
-	"i":            ebiten.KeyI,
-	"j":            ebiten.KeyJ,
-	"k":            ebiten.KeyK,
-	"l":            ebiten.KeyL,
-	"m":            ebiten.KeyM,
-	"n":            ebiten.KeyN,
-	"o":            ebiten.KeyO,
-	"p":            ebiten.KeyP,
-	"q":            ebiten.KeyQ,
-	"r":            ebiten.KeyR,
-	"s":            ebiten.KeyS,
-	"t":            ebiten.KeyT,
-	"u":            ebiten.KeyU,
-	"v":            ebiten.KeyV,
-	"w":            ebiten.KeyW,
-	"x":            ebiten.KeyX,
-	"y":            ebiten.KeyY,
-	"z":            ebiten.KeyZ,
-	"0":            ebiten.KeyDigit0,
-	"1":            ebiten.KeyDigit1,
-	"2":            ebiten.KeyDigit2,
-	"3":            ebiten.KeyDigit3,
-	"4":            ebiten.KeyDigit4,
-	"5":            ebiten.KeyDigit5,
-	"6":            ebiten.KeyDigit6,
-	"7":            ebiten.KeyDigit7,
-	"8":            ebiten.KeyDigit8,
-	"9":            ebiten.KeyDigit9,
-	"up":           ebiten.KeyArrowUp,
-	"down":         ebiten.KeyArrowDown,
-	"left":         ebiten.KeyArrowLeft,
-	"right":        ebiten.KeyArrowRight,
-	"f1":           ebiten.KeyF1,
-	"f2":           ebiten.KeyF2,
-	"f3":           ebiten.KeyF3,
-	"f4":           ebiten.KeyF4,
-	"f5":           ebiten.KeyF5,
-	"f6":           ebiten.KeyF6,
-	"f7":           ebiten.KeyF7,
-	"f8":           ebiten.KeyF8,
-	"f9":           ebiten.KeyF9,
-	"f10":          ebiten.KeyF10,
-	"f11":          ebiten.KeyF11,
-	"f12":          ebiten.KeyF12,
-	"lshift":       ebiten.KeyShiftLeft,
-	"rshift":       ebiten.KeyShiftRight,
-	"lctrl":        ebiten.KeyControlLeft,
-	"rctrl":        ebiten.KeyControlRight,
-	"lalt":         ebiten.KeyAltLeft,
-	"ralt":         ebiten.KeyAltRight,
-	"space":        ebiten.KeySpace,
-	"enter":        ebiten.KeyEnter,
-	"escape":       ebiten.KeyEscape,
-	"tab":          ebiten.KeyTab,
-	"backspace":    ebiten.KeyBackspace,
-	"delete":       ebiten.KeyDelete,
-	"insert":       ebiten.KeyInsert,
-	"home":         ebiten.KeyHome,
-	"end":          ebiten.KeyEnd,
-	"pageup":       ebiten.KeyPageUp,
-	"pagedown":     ebiten.KeyPageDown,
-	"comma":        ebiten.KeyComma,
-	"period":       ebiten.KeyPeriod,
-	"slash":        ebiten.KeySlash,
-	"semicolon":    ebiten.KeySemicolon,
-	"quote":        ebiten.KeyQuote,
-	"bracketleft":  ebiten.KeyBracketLeft,
-	"bracketright": ebiten.KeyBracketRight,
-	"backslash":    ebiten.KeyBackslash,
-	"minus":        ebiten.KeyMinus,
-	"equal":        ebiten.KeyEqual,
-	"backquote":    ebiten.KeyBackquote,
-}
-
-func (e *Engine) Keyboard_Rebind(D_Left, D_right, D_up, D_down, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select string) {
-	e.DpadLeftKey = keyButtons[D_Left]
-	e.DpadRightKey = keyButtons[D_right]
-	e.DpadUpKey = keyButtons[D_up]
-	e.DpadDownKey = keyButtons[D_down]
-	e.ActionAKey = keyButtons[A]
-	e.ActionBKey = keyButtons[B]
-	e.ActionXKey = keyButtons[X]
-	e.ActionYKey = keyButtons[Y]
-	e.ActionL1Key = keyButtons[L1]
-	e.ActionR1Key = keyButtons[R1]
-	e.ActionLTKey = keyButtons[LT]
-	e.ActionRTKey = keyButtons[RT]
-	e.ActionL3Key = keyButtons[L3]
-	e.ActionR3Key = keyButtons[R3]
-	e.ActionSelectKey = keyButtons[Select]
-	e.ActionStartKey = keyButtons[Start]
-}
-
-func (e *Engine) KeyboardUsage() (dx, dy float64, A, B, X, Y, L1, R1, LT, RT, L3, R3, Start, Select bool) {
-	if ebiten.IsKeyPressed(e.DpadLeftKey) {
-		dx = -1
-	}
-	if ebiten.IsKeyPressed(e.DpadRightKey) {
-		dx = 1
-	}
-	if ebiten.IsKeyPressed(e.DpadUpKey) {
-		dy = -1
-	}
-	if ebiten.IsKeyPressed(e.DpadDownKey) {
-		dy = 1
-	}
-	A = ebiten.IsKeyPressed(e.ActionAKey)
-	B = ebiten.IsKeyPressed(e.ActionBKey)
-	X = ebiten.IsKeyPressed(e.ActionXKey)
-	Y = ebiten.IsKeyPressed(e.ActionYKey)
-	L1 = ebiten.IsKeyPressed(e.ActionL1Key)
-	R1 = ebiten.IsKeyPressed(e.ActionR1Key)
-	LT = ebiten.IsKeyPressed(e.ActionLTKey)
-	RT = ebiten.IsKeyPressed(e.ActionRTKey)
-	L3 = ebiten.IsKeyPressed(e.ActionL3Key)
-	R3 = ebiten.IsKeyPressed(e.ActionR3Key)
-	Start = ebiten.IsKeyPressed(e.ActionStartKey)
-	Select = ebiten.IsKeyPressed(e.ActionSelectKey)
-	return
 }
 
 // ---------------------------------------------------------------------------
@@ -874,40 +642,6 @@ func openFile(path string) {
 	if err := cmd.Start(); err != nil {
 		log.Printf("Could not open file: %s\nSaved to: %s", err, path)
 	}
-}
-
-// ---------------------------------------------------------------------------
-// Image Loading
-// ---------------------------------------------------------------------------
-func normalizePath(p string) string {
-	p = strings.ReplaceAll(p, "\\", "/")
-	if len(p) >= 2 && p[1] == ':' {
-		p = p[3:]
-	}
-	p = strings.TrimLeft(p, "/")
-	return p
-}
-
-func (e *Engine) LoadImageSafe(imagePath string) *ebiten.Image {
-	imagePath = normalizePath(imagePath)
-	fallbackPath := "AF/LAF/MTTS.png"
-
-	if _, err := os.Stat(imagePath); err == nil {
-		img, _, err := ebitenutil.NewImageFromFile(imagePath)
-		if err == nil {
-			return img
-		}
-	}
-	if _, err := os.Stat(fallbackPath); err == nil {
-		img, _, err := ebitenutil.NewImageFromFile(fallbackPath)
-		if err == nil {
-			return img
-		}
-	}
-	img := ebiten.NewImage(16, 16)
-	img.Fill(color.RGBA{255, 0, 255, 255})
-	log.Printf("Warning: Loaded emergency placeholder for %s", imagePath)
-	return img
 }
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,8 @@ package Robert
 type CutsceneStep struct {
 	// chronological order of each step in the cutscene
 	Order int
-	// I'm sure this might not be needed but could we use to help further organize each step of the cutscene At least
+	// This can be used to identify the cutscene.
+	// For an example, the cutscene name.
 	ID string
 	// This is to choose the action a character will take whether it be moving in a direction or Something else
 	// I have not yet decided
