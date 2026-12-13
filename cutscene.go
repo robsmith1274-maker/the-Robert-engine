@@ -6,6 +6,8 @@ type CutsceneStep struct {
 	// This can be used to identify the cutscene.
 	// For an example, the cutscene name.
 	ID string
+	// This is meant to explain which variety of cutscene it is.
+	CutSceneType string
 	// This is to choose the action a character will take whether it be moving in a direction or Something else
 	// I have not yet decided
 	CharactersActionType string
