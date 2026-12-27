@@ -26,7 +26,7 @@ type CutsceneStep struct {
 	ShouldSkipCutscene bool
 	// This is meant to determine how long each section of the cutscene can be active for
 	DurationMs int64
-	// This is meant for when the player chooses to manually and the duration of each section of the cutscene
+	// This is meant for when the player chooses to manually and the duration of each Step of the cutscene
 	ManualDurationEnd bool
 	// These two speak for themselves I think
 	ForceChosenCharacterAnimation string
